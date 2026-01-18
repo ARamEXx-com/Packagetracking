@@ -3,6 +3,31 @@ const UNIQUE_CODE = "T5C003495";
 const REVEAL_INTERVAL = 400;
 const AUTO_HIDE_MS = 120000;
 
+/* 🔴 Inject blinking red style once */
+(function injectBlinkStyle(){
+  if(document.getElementById("blink-style")) return;
+  const style = document.createElement("style");
+  style.id = "blink-style";
+  style.innerHTML = `
+    .blink-alert{
+      margin:12px 0;
+      padding:12px;
+      background:#ff0000;
+      color:#fff;
+      font-weight:800;
+      text-align:center;
+      border-radius:8px;
+      animation: blink 1s infinite;
+    }
+    @keyframes blink{
+      0%{opacity:1}
+      50%{opacity:.3}
+      100%{opacity:1}
+    }
+  `;
+  document.head.appendChild(style);
+})();
+
 const TRACK_LINES = [
   "<b>Status:</b> In Transit",
   "<b>Origin:</b> South Africa",
@@ -10,10 +35,8 @@ const TRACK_LINES = [
   "<b>Destination:</b> Guyana",
   "<b>Item Quantity:</b> 1",
   "<b>Weight:</b> 14.2 kg",
-
   "<b>Sender Name:</b> Sandra Brown",
   "<b>Sender Address:</b> Italy, Rome",
-
   "<b>Receiver Name:</b> Laksha Bahadur",
   "<b>Receiver Address:</b> Gurung Lachhya Sulgeneckstrasse 503007 Bern",
   "<b>Receiver Phone / Email:</b> lachyagurung@gmail.com"
@@ -22,19 +45,20 @@ const TRACK_LINES = [
 let revealTimers = [];
 let hideTimer = null;
 
-function openTracker(){
-  document.getElementById('welcomeCard')?.remove();
-  const tc = document.getElementById('trackerCard');
-  tc.style.display = 'block';
-  document.body.style.background = "var(--bg-color)";
-}
-
 function revealDetails(lines){
   const details = document.getElementById('details');
   details.innerHTML = '';
+
+  /* 🔴 Blinking IN TRANSIT alert */
+  const alert = document.createElement("div");
+  alert.className = "blink-alert";
+  alert.textContent = "🚨 SHIPMENT IN TRANSIT";
+  details.appendChild(alert);
+
   revealTimers.forEach(t => clearTimeout(t));
   revealTimers = [];
   let delay = 0;
+
   lines.forEach(line => {
     const t = setTimeout(()=>{
       const div = document.createElement('div');
@@ -56,8 +80,8 @@ function trackNow(){
   const result = document.getElementById('result');
   const details = document.getElementById('details');
 
-  const val = (inputEl.value || '').replace(/\s+/g,'').toUpperCase();
-  const required = UNIQUE_CODE.replace(/\s+/g,'').toUpperCase();
+  const val = (inputEl.value || '').replace(/[^A-Z0-9]/gi,'').toUpperCase();
+  const required = UNIQUE_CODE.replace(/[^A-Z0-9]/gi,'').toUpperCase();
 
   clearTimeout(hideTimer);
   revealTimers.forEach(t => clearTimeout(t));
@@ -65,7 +89,8 @@ function trackNow(){
   details.innerHTML = '';
   result.style.display = 'none';
 
-  inputEl.disabled = true; btn.disabled = true;
+  inputEl.disabled = true; 
+  btn.disabled = true;
   loader.style.display = 'block';
   prog.style.width = '0%';
   prog.style.transition = 'width 2000ms linear';
@@ -73,7 +98,8 @@ function trackNow(){
 
   setTimeout(()=>{
     loader.style.display = 'none';
-    inputEl.disabled = false; btn.disabled = false;
+    inputEl.disabled = false; 
+    btn.disabled = false;
 
     if(val === required){
       result.style.display = 'block';
@@ -89,4 +115,4 @@ function trackNow(){
     }
   }, 2000);
 }
-</script>
+                                         </script>
