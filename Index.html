@@ -1,0 +1,92 @@
+<script>
+const UNIQUE_CODE = "T5C003495";
+const REVEAL_INTERVAL = 400;
+const AUTO_HIDE_MS = 120000;
+
+const TRACK_LINES = [
+  "<b>Status:</b> In Transit",
+  "<b>Origin:</b> South Africa",
+  "<b>Current Location:</b> Cheddi Jagan International Airport",
+  "<b>Destination:</b> Guyana",
+  "<b>Item Quantity:</b> 1",
+  "<b>Weight:</b> 14.2 kg",
+
+  "<b>Sender Name:</b> Sandra Brown",
+  "<b>Sender Address:</b> Italy, Rome",
+
+  "<b>Receiver Name:</b> Laksha Bahadur",
+  "<b>Receiver Address:</b> Gurung Lachhya Sulgeneckstrasse 503007 Bern",
+  "<b>Receiver Phone / Email:</b> lachyagurung@gmail.com"
+];
+
+let revealTimers = [];
+let hideTimer = null;
+
+function openTracker(){
+  document.getElementById('welcomeCard')?.remove();
+  const tc = document.getElementById('trackerCard');
+  tc.style.display = 'block';
+  document.body.style.background = "var(--bg-color)";
+}
+
+function revealDetails(lines){
+  const details = document.getElementById('details');
+  details.innerHTML = '';
+  revealTimers.forEach(t => clearTimeout(t));
+  revealTimers = [];
+  let delay = 0;
+  lines.forEach(line => {
+    const t = setTimeout(()=>{
+      const div = document.createElement('div');
+      div.className = 'line';
+      div.innerHTML = line;
+      details.appendChild(div);
+      setTimeout(()=> div.classList.add('show'), 40);
+    }, delay);
+    revealTimers.push(t);
+    delay += REVEAL_INTERVAL;
+  });
+}
+
+function trackNow(){
+  const inputEl = document.getElementById('trackInput');
+  const btn = document.getElementById('trackBtn');
+  const loader = document.getElementById('loader');
+  const prog = document.getElementById('progBar');
+  const result = document.getElementById('result');
+  const details = document.getElementById('details');
+
+  const val = (inputEl.value || '').replace(/\s+/g,'').toUpperCase();
+  const required = UNIQUE_CODE.replace(/\s+/g,'').toUpperCase();
+
+  clearTimeout(hideTimer);
+  revealTimers.forEach(t => clearTimeout(t));
+  revealTimers = [];
+  details.innerHTML = '';
+  result.style.display = 'none';
+
+  inputEl.disabled = true; btn.disabled = true;
+  loader.style.display = 'block';
+  prog.style.width = '0%';
+  prog.style.transition = 'width 2000ms linear';
+  setTimeout(()=> prog.style.width = '100%', 20);
+
+  setTimeout(()=>{
+    loader.style.display = 'none';
+    inputEl.disabled = false; btn.disabled = false;
+
+    if(val === required){
+      result.style.display = 'block';
+      revealDetails(TRACK_LINES);
+
+      hideTimer = setTimeout(()=>{
+        details.innerHTML = '';
+        result.style.display = 'none';
+      }, AUTO_HIDE_MS);
+    } else {
+      result.style.display = 'block';
+      details.innerHTML = '<div class="line show">❌ Invalid Tracking Number</div>';
+    }
+  }, 2000);
+}
+</script>
